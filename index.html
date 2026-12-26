@@ -13,7 +13,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-title" content="注音防衛" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-<style>body{margin:0;background:#f3efe6;padding:14px}@media(prefers-color-scheme:dark){body{background:#07090c}}</style>
+<style>body{margin:0;background:#f3efe6;padding:14px}@media(prefers-color-scheme:dark){body{background:#07090c}}  .zo-modes{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin-top:12px}
+  .zo-modes button{appearance:none;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);border-radius:12px;padding:11px 4px;font-size:13.5px;font-weight:750;cursor:pointer}
+  .zo-modes button.on{border-color:var(--red);box-shadow:inset 0 0 0 1.5px var(--red)}
+  .zo-listen{appearance:none;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);border-radius:50%;width:84px;height:84px;font-size:38px;cursor:pointer}
+  .zo-listen:active{transform:scale(.96)}
+</style>
 </head>
 <body>
 <style>
@@ -73,11 +78,16 @@
   .zo-chart-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:10px;text-align:center}
   .zo-chart-grid span{background:var(--panel2);border-radius:8px;padding:6px 2px;font-size:18px;font-weight:750}
   .zo-chart-grid small{display:block;font-size:10px;color:var(--mut);font-weight:600}
+  .zo-modes{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin-top:12px}
+  .zo-modes button{appearance:none;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);border-radius:12px;padding:11px 4px;font-size:13.5px;font-weight:750;cursor:pointer}
+  .zo-modes button.on{border-color:var(--red);box-shadow:inset 0 0 0 1.5px var(--red)}
+  .zo-listen{appearance:none;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);border-radius:50%;width:84px;height:84px;font-size:38px;cursor:pointer}
+  .zo-listen:active{transform:scale(.96)}
 </style>
 <div class="zo" id="zo">
   <div class="zo-top"><span>m-001 // ZERO ONE</span><span id="zoBest">BEST 0</span></div>
   <div class="zo-title">ゼロワン注音防衛</div>
-  <div class="zo-sub">注音記号だけを覚える練習。記号と音を行ったり来たりして、37記号＋声調を体に入れよう。</div>
+  <div class="zo-sub">注音記号だけを覚える練習。記号を見て音を当てるか、音を聞いて記号を当てるか選べるよ。</div>
 
   <div class="zo-robot">
     <div class="zo-face" id="zoFace"><div class="zo-eye"></div><div class="zo-mouth"></div></div>
@@ -85,7 +95,12 @@
   </div>
 
   <div id="zoStart">
-    <div class="zo-sub">ルール：HPは5。1問15秒。記号→音、音→記号の2方向で出題するよ。単語や意味は出ない。注音だけ。</div>
+    <div class="zo-sub">ルール：HPは5。1問15秒。単語や意味は出ない。注音の記号と音だけ。</div>
+    <div class="zo-modes" id="zoModes">
+      <button type="button" data-mode="sym">記号 → 音</button>
+      <button type="button" data-mode="audio">音を聞く → 記号</button>
+      <button type="button" data-mode="mix" class="on">ミックス</button>
+    </div>
     <details class="zo-chart"><summary>注音表を見る（37記号＋声調）</summary><div class="zo-chart-grid"><span>ㄅ<small>b</small></span><span>ㄆ<small>p</small></span><span>ㄇ<small>m</small></span><span>ㄈ<small>f</small></span><span>ㄉ<small>d</small></span><span>ㄊ<small>t</small></span><span>ㄋ<small>n</small></span><span>ㄌ<small>l</small></span><span>ㄍ<small>g</small></span><span>ㄎ<small>k</small></span><span>ㄏ<small>h</small></span><span>ㄐ<small>j</small></span><span>ㄑ<small>q</small></span><span>ㄒ<small>x</small></span><span>ㄓ<small>zh</small></span><span>ㄔ<small>ch</small></span><span>ㄕ<small>sh</small></span><span>ㄖ<small>r</small></span><span>ㄗ<small>z</small></span><span>ㄘ<small>c</small></span><span>ㄙ<small>s</small></span><span>ㄧ<small>i</small></span><span>ㄨ<small>u</small></span><span>ㄩ<small>ü</small></span><span>ㄚ<small>a</small></span><span>ㄛ<small>o</small></span><span>ㄜ<small>e</small></span><span>ㄝ<small>ê</small></span><span>ㄞ<small>ai</small></span><span>ㄟ<small>ei</small></span><span>ㄠ<small>ao</small></span><span>ㄡ<small>ou</small></span><span>ㄢ<small>an</small></span><span>ㄣ<small>en</small></span><span>ㄤ<small>ang</small></span><span>ㄥ<small>eng</small></span><span>ㄦ<small>er</small></span></div><div class="zo-sub" style="margin-top:8px">声調：1声（無印）・2声 ˊ・3声 ˇ・4声 ˋ・軽声 ˙</div></details><button class="zo-main" id="zoStartBtn" type="button">防衛開始</button>
   </div>
 
@@ -135,7 +150,7 @@
   function applySaved(v){ if(v&&typeof v.best==='number'){saved={best:v.best||0,plays:v.plays||0};} $('zoBest').textContent='BEST '+saved.best; }
   try{applySaved(JSON.parse(localStorage.getItem('zero_one_zhuyin_best')||'null'));}catch(e){}
   var score=0,combo=0,maxCombo=0,hp=5,correct=0,answered=0;
-  var current=null,dir='sym',locked=false,lastSym='',missed=[];
+  var current=null,dir='sym',locked=false,lastSym='',missed=[],selectedMode='mix';
   var raf=null,deadline=0,duration=15000,nextTimer=null,opts=[];
   var goodLines=['正解。検索完了。','命中。いい読みだ。','コア安定。続けて。','記録した。その調子。'];
   var badLines=['…記録した。次で取り返す。','コアに少し当たった。','大丈夫。覚える材料が増えた。'];
@@ -157,11 +172,23 @@
     tick();
   }
   function label(item){return dir==='sym'?item.sound:item.sym;}
+  var TONE_SPEAK={'ˊ':'麻','ˇ':'馬','ˋ':'罵','˙':'嗎'};
+  function speak(item){
+    try{
+      if(!window.speechSynthesis)return;
+      speechSynthesis.cancel();
+      var u=new SpeechSynthesisUtterance(TONE_SPEAK[item.sym]||item.sym);
+      u.lang='zh-TW';u.rate=0.72;
+      var vs=speechSynthesis.getVoices();
+      for(var i=0;i<vs.length;i++){if(vs[i].lang&&vs[i].lang.toLowerCase().indexOf('zh-tw')===0){u.voice=vs[i];break;}}
+      speechSynthesis.speak(u);
+    }catch(e){}
+  }
   function next(){
     locked=false;$('zoFeedback').textContent='';
     var w;do{w=pick(SYMBOLS);}while(w.sym===lastSym);
     lastSym=w.sym;current=w;
-    dir=Math.random()<0.5?'sym':'sound';
+    dir=selectedMode==='mix'?(Math.random()<0.5?'sym':'audio'):selectedMode;
     opts=[w];var seen={};seen[label(w)]=1;var guard=0;
     while(opts.length<4&&guard<300){guard++;var c=pick(SYMBOLS),k=label(c);
       if(seen[k])continue;seen[k]=1;opts.push(c);}
@@ -171,9 +198,14 @@
       $('zoWord').textContent=w.sym;$('zoWord').className='zo-word';
       $('zoHint').textContent=w.group;
     }else{
-      $('zoQ').textContent='この音の記号は？';
-      $('zoWord').textContent=w.sound;$('zoWord').className='zo-word';
-      $('zoHint').textContent=w.group;
+      $('zoQ').textContent='聞こえた音の記号は？';
+      $('zoWord').innerHTML='';$('zoWord').className='zo-word';
+      var lb=document.createElement('button');lb.type='button';lb.className='zo-listen';
+      lb.textContent='🔊';lb.setAttribute('aria-label','もう一度聞く');
+      lb.addEventListener('click',function(){speak(w);});
+      $('zoWord').appendChild(lb);
+      $('zoHint').textContent=w.group+'・タップでもう一度聞ける';
+      setTimeout(function(){speak(w);},350);
     }
     var box=$('zoChoices');box.innerHTML='';
     opts.forEach(function(o,idx){
@@ -201,6 +233,7 @@
       $('zoFeedback').textContent=(idx<0?'時間切れ。':'残念。')+'正解は '+current.sym+' ＝ '+current.sound+'（'+current.group+'）';
     }
     hud();
+    if(dir==='sym')speak(current);
     nextTimer=setTimeout(function(){if(hp<=0)gameOver();else next();},ok?1100:2200);
   }
   function gameOver(){
@@ -223,9 +256,16 @@
     score=0;combo=0;maxCombo=0;hp=5;correct=0;answered=0;missed=[];lastSym='';
     $('zoStart').classList.add('zo-hidden');$('zoOver').classList.add('zo-hidden');
     $('zoPlay').classList.remove('zo-hidden');
-    say('防衛開始。注音を狙って。','記号と音だけ。ゆっくりで大丈夫。');
+    say('防衛開始。注音を狙って。',selectedMode==='audio'?'音を聞いて記号を選んでね。':'記号と音だけ。ゆっくりで大丈夫。');
     hud();next();
   }
+  var modeBtns=$('zoModes').children;
+  for(var mi=0;mi<modeBtns.length;mi++){(function(b){
+    b.addEventListener('click',function(){
+      selectedMode=b.getAttribute('data-mode');
+      for(var j=0;j<modeBtns.length;j++)modeBtns[j].className=modeBtns[j]===b?'on':'';
+    });
+  })(modeBtns[mi]);}
   $('zoStartBtn').addEventListener('click',start);
   $('zoRetryBtn').addEventListener('click',start);
 })();
