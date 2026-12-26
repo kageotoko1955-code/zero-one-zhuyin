@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>ゼロワン注音防衛 · 初心者注音練習</title>
+<meta name="description" content="Zero One beginner Zhuyin practice game with TBCL level 1 words." />
+<link rel="icon" href="icon.svg" type="image/svg+xml" />
+<link rel="icon" href="icon-192.png" sizes="192x192" type="image/png" />
+<link rel="apple-touch-icon" href="apple-touch-icon.png" />
+<link rel="manifest" href="manifest.webmanifest" />
+<meta name="theme-color" content="#07090c" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="注音防衛" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<style>body{margin:0;background:#f3efe6;padding:14px}@media(prefers-color-scheme:dark){body{background:#07090c}}</style>
+</head>
+<body>
+<style>
+  *{box-sizing:border-box}
+  .zo{
+    --bg:#f3efe6; --panel:#fffaf0; --panel2:#ece5d5; --ink:#191713; --mut:#6f675a;
+    --line:#d8cdb6; --red:#d92b20; --green:#178a4c; --amber:#b77900;
+    font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;
+    background:var(--bg); color:var(--ink); border:1px solid var(--line); border-radius:18px;
+    padding:14px; width:100%; max-width:560px; margin:0 auto; overflow:hidden; position:relative;
+  }
+  html[data-theme="dark"] .zo{
+    --bg:#07090c; --panel:#10141a; --panel2:#171d26; --ink:#f2ead8; --mut:#9aa3ad;
+    --line:#2b3442; --red:#ff3b30; --green:#35d07f; --amber:#ffb340;
+  }
+  .zo-top{display:flex;justify-content:space-between;align-items:center;gap:10px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;letter-spacing:.12em;color:var(--mut)}
+  .zo-title{font-size:21px;font-weight:800;letter-spacing:.02em;margin:6px 0 2px}
+  .zo-sub{font-size:12.5px;color:var(--mut);line-height:1.55}
+  .zo-robot{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:12px 0}
+  .zo-face{width:58px;height:58px;flex:0 0 58px;border:2px solid var(--ink);border-radius:12px;position:relative;background:var(--panel2)}
+  .zo-eye{position:absolute;left:50%;top:17px;width:17px;height:17px;margin-left:-8.5px;border-radius:50%;background:var(--red);box-shadow:0 0 14px var(--red);transition:transform .18s,background .18s}
+  .zo-face.happy .zo-eye{background:var(--green);box-shadow:0 0 14px var(--green);transform:scale(1.25)}
+  .zo-face.hurt .zo-eye{transform:scale(.55);background:var(--amber);box-shadow:0 0 10px var(--amber)}
+  .zo-mouth{position:absolute;left:50%;bottom:13px;width:24px;height:3px;margin-left:-12px;border-radius:2px;background:var(--ink)}
+  .zo-say{font-size:14px;font-weight:700;line-height:1.45}
+  .zo-say small{display:block;font-weight:500;color:var(--mut);font-size:12px;margin-top:2px}
+  .zo-hud{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:10px 0}
+  .zo-stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 10px;text-align:center}
+  .zo-stat b{display:block;font-size:19px;line-height:1.1;font-variant-numeric:tabular-nums}
+  .zo-stat span{font-size:10px;letter-spacing:.14em;color:var(--mut);font-family:ui-monospace,Menlo,monospace}
+  .zo-hp{display:flex;gap:4px;justify-content:center;margin-top:5px}
+  .zo-hp i{width:18px;height:7px;border-radius:4px;background:var(--red);display:block}
+  .zo-hp i.off{background:var(--line)}
+  .zo-timer{height:8px;border-radius:5px;background:var(--panel2);overflow:hidden;border:1px solid var(--line)}
+  .zo-timer i{display:block;height:100%;width:100%;background:var(--red);border-radius:5px}
+  .zo-prompt{text-align:center;padding:16px 6px 8px;min-height:118px}
+  .zo-q{font-size:12px;color:var(--mut);letter-spacing:.08em}
+  .zo-word{font-size:44px;font-weight:800;line-height:1.18;margin:6px 0 2px;overflow-wrap:anywhere}
+  .zo-word.meaning{font-size:27px;line-height:1.35}
+  .zo-hint{font-size:13px;color:var(--mut);min-height:20px}
+  .zo-choices{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .zo-choice{appearance:none;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);border-radius:14px;padding:14px 8px;font-size:20px;font-weight:750;line-height:1.3;cursor:pointer;min-height:64px;overflow-wrap:anywhere}
+  .zo-choice small{display:block;font-size:15px;color:var(--mut);font-weight:650;margin-top:2px}
+  .zo-choice:active{transform:scale(.98)}
+  .zo-choice.good{border-color:var(--green);background:var(--panel2);box-shadow:inset 0 0 0 1.5px var(--green)}
+  .zo-choice.bad{border-color:var(--red);box-shadow:inset 0 0 0 1.5px var(--red);opacity:.75}
+  .zo-choice:disabled{cursor:default}
+  .zo-feedback{min-height:24px;text-align:center;font-size:13.5px;font-weight:700;padding:9px 4px 2px;line-height:1.5}
+  .zo-main{appearance:none;width:100%;border:0;border-radius:14px;padding:15px;background:var(--red);color:#fff;font-size:17px;font-weight:800;cursor:pointer;margin-top:10px;letter-spacing:.04em}
+  .zo-main:active{transform:scale(.99)}
+  .zo-review{margin-top:10px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.75;display:none}
+  .zo-review b{font-size:12px;letter-spacing:.1em;color:var(--mut)}
+  .zo-hidden{display:none!important}
+  @media (max-width:380px){.zo-word{font-size:38px}.zo-choice{font-size:18px;padding:12px 5px}}
+  .zo-chart{margin-top:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+  .zo-chart summary{font-weight:750;cursor:pointer;font-size:14px}
+  .zo-chart-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:10px;text-align:center}
+  .zo-chart-grid span{background:var(--panel2);border-radius:8px;padding:6px 2px;font-size:18px;font-weight:750}
+  .zo-chart-grid small{display:block;font-size:10px;color:var(--mut);font-weight:600}
+</style>
+<div class="zo" id="zo">
+  <div class="zo-top"><span>m-001 // ZERO ONE</span><span id="zoBest">BEST 0</span></div>
+  <div class="zo-title">ゼロワン注音防衛</div>
+  <div class="zo-sub">初心者向け注音練習。TBCLレベル1単語を見て、正しい注音をゆっくり選んでね。</div>
+
+  <div class="zo-robot">
+    <div class="zo-face" id="zoFace"><div class="zo-eye"></div><div class="zo-mouth"></div></div>
+    <div class="zo-say"><span id="zoSay">検索中…出題データを読み込んだ。</span><small id="zoSaySub">怖くない。たぶん。</small></div>
+  </div>
+
+  <div id="zoStart">
+    <div class="zo-sub">ルール：HPは5。1問15秒から始まって、少しずつ短くなるよ。日本語の意味はヒントとして出るから、注音だけに集中してね。</div>
+    <details class="zo-chart"><summary>注音表を見る（37記号＋声調）</summary><div class="zo-chart-grid"><span>ㄅ<small>b</small></span><span>ㄆ<small>p</small></span><span>ㄇ<small>m</small></span><span>ㄈ<small>f</small></span><span>ㄉ<small>d</small></span><span>ㄊ<small>t</small></span><span>ㄋ<small>n</small></span><span>ㄌ<small>l</small></span><span>ㄍ<small>g</small></span><span>ㄎ<small>k</small></span><span>ㄏ<small>h</small></span><span>ㄐ<small>j</small></span><span>ㄑ<small>q</small></span><span>ㄒ<small>x</small></span><span>ㄓ<small>zh</small></span><span>ㄔ<small>ch</small></span><span>ㄕ<small>sh</small></span><span>ㄖ<small>r</small></span><span>ㄗ<small>z</small></span><span>ㄘ<small>c</small></span><span>ㄙ<small>s</small></span><span>ㄧ<small>i</small></span><span>ㄨ<small>u</small></span><span>ㄩ<small>ü</small></span><span>ㄚ<small>a</small></span><span>ㄛ<small>o</small></span><span>ㄜ<small>e</small></span><span>ㄝ<small>ê</small></span><span>ㄞ<small>ai</small></span><span>ㄟ<small>ei</small></span><span>ㄠ<small>ao</small></span><span>ㄡ<small>ou</small></span><span>ㄢ<small>an</small></span><span>ㄣ<small>en</small></span><span>ㄤ<small>ang</small></span><span>ㄥ<small>eng</small></span><span>ㄦ<small>er</small></span></div><div class="zo-sub" style="margin-top:8px">声調：1声（無印）・2声 ˊ・3声 ˇ・4声 ˋ・軽声 ˙</div></details><button class="zo-main" id="zoStartBtn" type="button">防衛開始</button>
+  </div>
+
+  <div id="zoPlay" class="zo-hidden">
+    <div class="zo-hud">
+      <div class="zo-stat"><b id="zoScore">0</b><span>SCORE</span></div>
+      <div class="zo-stat"><b id="zoCombo">0</b><span>COMBO</span></div>
+      <div class="zo-stat"><b id="zoLevel">Lv.1</b><span>CORE HP</span><div class="zo-hp" id="zoHp"><i></i><i></i><i></i><i></i><i></i></div></div>
+    </div>
+    <div class="zo-timer"><i id="zoTimer"></i></div>
+    <div class="zo-prompt">
+      <div class="zo-q" id="zoQ">この読み方は？</div>
+      <div class="zo-word" id="zoWord">—</div>
+      <div class="zo-hint" id="zoHint"></div>
+    </div>
+    <div class="zo-choices" id="zoChoices"></div>
+    <div class="zo-feedback" id="zoFeedback"></div>
+  </div>
+
+  <div id="zoOver" class="zo-hidden">
+    <div class="zo-prompt" style="min-height:0">
+      <div class="zo-q">防衛終了</div>
+      <div class="zo-word" id="zoFinal">0</div>
+      <div class="zo-hint" id="zoFinalSub"></div>
+    </div>
+    <div class="zo-review" id="zoReview"></div>
+    <button class="zo-main" id="zoRetryBtn" type="button">もう一回</button>
+  </div>
+</div>
+<script>
+(function(){
+  var WORDS = [{"w":"愛","z":"ㄞˋ","m":"愛する"},{"w":"吧","z":"˙ㄅㄚ","m":"文末助詞：〜でしょう"},{"w":"八","z":"ㄅㄚ","m":"8"},{"w":"爸爸","z":"ㄅㄚˋ˙ㄅㄚ","m":"父"},{"w":"百","z":"ㄅㄞˇ","m":"100"},{"w":"半","z":"ㄅㄢˋ","m":"半分"},{"w":"本","z":"ㄅㄣˇ","m":"〜冊"},{"w":"不","z":"ㄅㄨˋ","m":"〜ない"},{"w":"茶","z":"ㄔㄚˊ","m":"お茶"},{"w":"車子","z":"ㄔㄜ˙ㄗ","m":"車"},{"w":"吃","z":"ㄔ","m":"食べる"},{"w":"吃飯","z":"ㄔㄈㄢˋ","m":"食事をする"},{"w":"大","z":"ㄉㄚˋ","m":"大きい"},{"w":"打","z":"ㄉㄚˇ","m":"打つ"},{"w":"帶","z":"ㄉㄞˋ","m":"持って行く"},{"w":"大家","z":"ㄉㄚˋㄐㄧㄚ","m":"みんな"},{"w":"到","z":"ㄉㄠˋ","m":"着く"},{"w":"大學","z":"ㄉㄚˋㄒㄩㄝˊ","m":"大学"},{"w":"的","z":"˙ㄉㄜ","m":"〜の"},{"w":"點","z":"ㄉㄧㄢˇ","m":"点"},{"w":"電話","z":"ㄉㄧㄢˋㄏㄨㄚˋ","m":"電話"},{"w":"弟弟","z":"ㄉㄧˋ˙ㄉㄧ","m":"弟"},{"w":"東西","z":"ㄉㄨㄥ˙ㄒㄧ","m":"物"},{"w":"都","z":"ㄉㄡ","m":"みんな"},{"w":"對","z":"ㄉㄨㄟˋ","m":"〜に対して"},{"w":"對不起","z":"ㄉㄨㄟˋㄅㄨˋㄑㄧˇ","m":"すみません"},{"w":"多","z":"ㄉㄨㄛ","m":"多い"},{"w":"多少","z":"ㄉㄨㄛㄕㄠˇ","m":"いくつ"},{"w":"二","z":"ㄦˋ","m":"2"},{"w":"兒子","z":"ㄦˊ˙ㄗ","m":"息子"},{"w":"分","z":"ㄈㄣ","m":"分（時間）"},{"w":"高","z":"ㄍㄠ","m":"高い"},{"w":"個","z":"ㄍㄜˋ","m":"〜個"},{"w":"哥哥","z":"ㄍㄜ˙ㄍㄜ","m":"兄"},{"w":"給","z":"ㄍㄟˇ","m":"あげる"},{"w":"工作","z":"ㄍㄨㄥㄗㄨㄛˋ","m":"仕事"},{"w":"國","z":"ㄍㄨㄛˊ","m":"国"},{"w":"孩子","z":"ㄏㄞˊ˙ㄗ","m":"子ども"},{"w":"和","z":"ㄏㄜˊ","m":"〜と"},{"w":"號","z":"ㄏㄠˋ","m":"番号"},{"w":"好","z":"ㄏㄠˇ","m":"良い"},{"w":"喝","z":"ㄏㄜ","m":"飲む"},{"w":"很","z":"ㄏㄣˇ","m":"とても"},{"w":"後","z":"ㄏㄡˋ","m":"後ろ"},{"w":"話","z":"ㄏㄨㄚˋ","m":"話"},{"w":"幾","z":"ㄐㄧˇ","m":"いくつ"},{"w":"家","z":"ㄐㄧㄚ","m":"家"},{"w":"叫","z":"ㄐㄧㄠˋ","m":"呼ぶ"},{"w":"腳","z":"ㄐㄧㄠˇ","m":"足"},{"w":"姐姐","z":"ㄐㄧㄝˇ ˙ㄐㄧㄝ","m":"姉"},{"w":"今年","z":"ㄐㄧㄣㄋㄧㄢˊ","m":"今年"},{"w":"今天","z":"ㄐㄧㄣㄊㄧㄢ","m":"今日"},{"w":"就","z":"ㄐㄧㄡˋ","m":"すぐに"},{"w":"久","z":"ㄐㄧㄡˇ","m":"久しい"},{"w":"九","z":"ㄐㄧㄡˇ","m":"9"},{"w":"咖啡","z":"ㄎㄚㄈㄟ","m":"コーヒー"},{"w":"看","z":"ㄎㄢˋ","m":"見る"},{"w":"可能","z":"ㄎㄜˇㄋㄥˊ","m":"〜かもしれない"},{"w":"可以","z":"ㄎㄜˇㄧˇ","m":"〜してもよい"},{"w":"塊","z":"ㄎㄨㄞˋ","m":"（お金の口語単位）元"},{"w":"來","z":"ㄌㄞˊ","m":"来る"},{"w":"老","z":"ㄌㄠˇ","m":"年を取っている"},{"w":"老師","z":"ㄌㄠˇㄕ","m":"先生"},{"w":"冷","z":"ㄌㄥˇ","m":"寒い"},{"w":"兩","z":"ㄌㄧㄤˇ","m":"2（量詞の前で）"},{"w":"六","z":"ㄌㄧㄡˋ","m":"6"},{"w":"路","z":"ㄌㄨˋ","m":"道"},{"w":"嗎","z":"˙ㄇㄚ","m":"文末助詞：〜ですか"},{"w":"買","z":"ㄇㄞˇ","m":"買う"},{"w":"媽媽","z":"ㄇㄚ˙ㄇㄚ","m":"母"},{"w":"沒","z":"ㄇㄟˊ","m":"〜していない"},{"w":"沒關係","z":"ㄇㄟˊㄍㄨㄢㄒㄧˋ","m":"大丈夫です"},{"w":"妹妹","z":"ㄇㄟˋ˙ㄇㄟ","m":"妹"},{"w":"沒有","z":"ㄇㄟˊㄧㄡˇ","m":"ない"},{"w":"們","z":"˙ㄇㄣ","m":"〜たち"},{"w":"名字","z":"ㄇㄧㄥˊ˙ㄗ","m":"名前"},{"w":"明天","z":"ㄇㄧㄥˊㄊㄧㄢ","m":"明日"},{"w":"拿","z":"ㄋㄚˊ","m":"持つ"},{"w":"那","z":"ㄋㄚˋ","m":"あれ"},{"w":"哪","z":"ㄋㄚˇ","m":"どの"},{"w":"哪裡","z":"ㄋㄚˇㄌㄧˇ","m":"どこ"},{"w":"那裡","z":"ㄋㄚˋㄌㄧˇ","m":"あそこ"},{"w":"難","z":"ㄋㄢˊ","m":"難しい"},{"w":"呢","z":"˙ㄋㄜ","m":"文末助詞：〜は？"},{"w":"你","z":"ㄋㄧˇ","m":"あなた"},{"w":"妳","z":"ㄋㄧˇ","m":"あなた"},{"w":"年","z":"ㄋㄧㄢˊ","m":"年"},{"w":"你們","z":"ㄋㄧˇ ˙ㄇㄣ","m":"あなたたち"},{"w":"您","z":"ㄋㄧㄣˊ","m":"あなた"},{"w":"女兒","z":"ㄋㄩˇㄦˊ","m":"娘"},{"w":"朋友","z":"ㄆㄥˊㄧㄡˇ","m":"友達"},{"w":"七","z":"ㄑㄧ","m":"7"},{"w":"前","z":"ㄑㄧㄢˊ","m":"前"},{"w":"錢","z":"ㄑㄧㄢˊ","m":"お金"},{"w":"千","z":"ㄑㄧㄢ","m":"1000"},{"w":"請","z":"ㄑㄧㄥˇ","m":"どうぞ〜してください"},{"w":"請問","z":"ㄑㄧㄥˇㄨㄣˋ","m":"すみません、伺いますが"},{"w":"去","z":"ㄑㄩˋ","m":"行く"},{"w":"去年","z":"ㄑㄩˋㄋㄧㄢˊ","m":"去年"},{"w":"熱","z":"ㄖㄜˋ","m":"暑い"},{"w":"人","z":"ㄖㄣˊ","m":"人"},{"w":"日","z":"ㄖˋ","m":"日"},{"w":"容易","z":"ㄖㄨㄥˊㄧˋ","m":"簡単だ"},{"w":"三","z":"ㄙㄢ","m":"三"},{"w":"上","z":"ㄕㄤˋ","m":"上"},{"w":"上午","z":"ㄕㄤˋㄨˇ","m":"午前"},{"w":"少","z":"ㄕㄠˇ","m":"少ない"},{"w":"誰","z":"ㄕㄟˊ","m":"誰"},{"w":"什麼","z":"ㄕㄣˊ˙ㄇㄜ","m":"何"},{"w":"十","z":"ㄕˊ","m":"十"},{"w":"是","z":"ㄕˋ","m":"〜だ"},{"w":"時候","z":"ㄕˊㄏㄡˋ","m":"時"},{"w":"時間","z":"ㄕˊㄐㄧㄢ","m":"時間"},{"w":"手機","z":"ㄕㄡˇㄐㄧ","m":"携帯電話"},{"w":"書","z":"ㄕㄨ","m":"本"},{"w":"睡","z":"ㄕㄨㄟˋ","m":"寝る"},{"w":"水","z":"ㄕㄨㄟˇ","m":"水"},{"w":"睡覺","z":"ㄕㄨㄟˋㄐㄧㄠˋ","m":"寝る"},{"w":"說","z":"ㄕㄨㄛ","m":"話す"},{"w":"四","z":"ㄙˋ","m":"四"},{"w":"歲","z":"ㄙㄨㄟˋ","m":"歳（年齢の単位）"},{"w":"她","z":"ㄊㄚ","m":"彼女"},{"w":"他","z":"ㄊㄚ","m":"彼"},{"w":"太","z":"ㄊㄞˋ","m":"あまりに〜"},{"w":"太太","z":"ㄊㄞˋ˙ㄊㄞ","m":"奥さん"},{"w":"臺灣人","z":"ㄊㄞˊㄨㄢㄖㄣˊ","m":"台湾人"},{"w":"他們","z":"ㄊㄚ˙ㄇㄣ","m":"彼ら"},{"w":"天","z":"ㄊㄧㄢ","m":"空"},{"w":"聽","z":"ㄊㄧㄥ","m":"聞く"},{"w":"同學","z":"ㄊㄨㄥˊㄒㄩㄝˊ","m":"同級生"},{"w":"外","z":"ㄨㄞˋ","m":"外"},{"w":"晚安","z":"ㄨㄢˇㄢ","m":"おやすみなさい"},{"w":"位","z":"ㄨㄟˋ","m":"〜名"},{"w":"問","z":"ㄨㄣˋ","m":"尋ねる"},{"w":"問題","z":"ㄨㄣˋㄊㄧˊ","m":"質問"},{"w":"我","z":"ㄨㄛˇ","m":"私"},{"w":"我們","z":"ㄨㄛˇ ˙ㄇㄣ","m":"私たち"},{"w":"五","z":"ㄨˇ","m":"五"},{"w":"想","z":"ㄒㄧㄤˇ","m":"〜したいと思う"},{"w":"先生","z":"ㄒㄧㄢㄕㄥ","m":"〜さん"},{"w":"現在","z":"ㄒㄧㄢˋㄗㄞˋ","m":"今"},{"w":"小","z":"ㄒㄧㄠˇ","m":"小さい"},{"w":"小孩","z":"ㄒㄧㄠˇㄏㄞˊ","m":"子ども"},{"w":"小姐","z":"ㄒㄧㄠˇㄐㄧㄝˇ","m":"〜さん"},{"w":"小時","z":"ㄒㄧㄠˇㄕˊ","m":"〜時間"},{"w":"下午","z":"ㄒㄧㄚˋㄨˇ","m":"午後"},{"w":"寫","z":"ㄒㄧㄝˇ","m":"書く"},{"w":"謝謝","z":"ㄒㄧㄝˋ˙ㄒㄧㄝ","m":"ありがとう"},{"w":"喜歡","z":"ㄒㄧˇㄏㄨㄢ","m":"好きだ"},{"w":"新","z":"ㄒㄧㄣ","m":"新しい"},{"w":"姓名","z":"ㄒㄧㄥˋㄇㄧㄥˊ","m":"氏名"},{"w":"星期天","z":"ㄒㄧㄥㄑㄧˊㄊㄧㄢ","m":"日曜日"},{"w":"星期一","z":"ㄒㄧㄥㄑㄧˊㄧ","m":"月曜日"},{"w":"學","z":"ㄒㄩㄝˊ","m":"学ぶ"},{"w":"學生","z":"ㄒㄩㄝˊㄕㄥ","m":"学生"},{"w":"學校","z":"ㄒㄩㄝˊㄒㄧㄠˋ","m":"学校"},{"w":"要","z":"ㄧㄠˋ","m":"〜したい"},{"w":"也","z":"ㄧㄝˇ","m":"〜も"},{"w":"一","z":"ㄧ","m":"一"},{"w":"一起","z":"ㄧㄑㄧˇ (變)ㄧˋㄑㄧˇ","m":"一緒に"},{"w":"醫師","z":"ㄧㄕ","m":"医師"},{"w":"一月","z":"ㄧㄩㄝˋ","m":"1月"},{"w":"用","z":"ㄩㄥˋ","m":"使う"},{"w":"有","z":"ㄧㄡˇ","m":"ある"},{"w":"元","z":"ㄩㄢˊ","m":"元（通貨単位）"},{"w":"月","z":"ㄩㄝˋ","m":"月"},{"w":"再見","z":"ㄗㄞˋㄐㄧㄢˋ","m":"さようなら"},{"w":"早","z":"ㄗㄠˇ","m":"早い"},{"w":"早安","z":"ㄗㄠˇㄢ","m":"おはよう"},{"w":"怎麼","z":"ㄗㄣˇ ˙ㄇㄜ","m":"どう"},{"w":"找","z":"ㄓㄠˇ","m":"探す"},{"w":"這","z":"ㄓㄜˋ","m":"これ"},{"w":"這裡","z":"ㄓㄜˋㄌㄧˇ","m":"ここ"},{"w":"知道","z":"ㄓㄉㄠˋ","m":"知っている"},{"w":"中文","z":"ㄓㄨㄥㄨㄣˊ","m":"中国語"},{"w":"中午","z":"ㄓㄨㄥㄨˇ","m":"昼"},{"w":"字","z":"ㄗˋ","m":"字"},{"w":"走","z":"ㄗㄡˇ","m":"歩く"},{"w":"做","z":"ㄗㄨㄛˋ","m":"する"},{"w":"坐","z":"ㄗㄨㄛˋ","m":"座る"},{"w":"昨天","z":"ㄗㄨㄛˊㄊㄧㄢ","m":"昨日"},{"w":"矮","z":"ㄞˇ","m":"背が低い"},{"w":"白","z":"ㄅㄞˊ","m":"白い"},{"w":"飽","z":"ㄅㄠˇ","m":"満腹だ"},{"w":"包子","z":"ㄅㄠ˙ㄗ","m":"包子"},{"w":"杯","z":"ㄅㄟ","m":"コップ"},{"w":"杯子","z":"ㄅㄟ˙ㄗ","m":"コップ"},{"w":"筆","z":"ㄅㄧˇ","m":"ペン"},{"w":"比","z":"ㄅㄧˇ","m":"〜より"},{"w":"邊","z":"ㄅㄧㄢ","m":"側"},{"w":"別","z":"ㄅㄧㄝˊ","m":"〜しないで"},{"w":"病","z":"ㄅㄧㄥˋ","m":"病気"},{"w":"冰","z":"ㄅㄧㄥ","m":"氷"},{"w":"鼻子","z":"ㄅㄧˊ˙ㄗ","m":"鼻"},{"w":"菜","z":"ㄘㄞˋ","m":"料理"},{"w":"餐廳","z":"ㄘㄢㄊㄧㄥ","m":"レストラン"},{"w":"長","z":"ㄔㄤˊ","m":"長い"},{"w":"唱","z":"ㄔㄤˋ","m":"歌う"},{"w":"唱歌","z":"ㄔㄤˋㄍㄜ","m":"歌を歌う"},{"w":"常常","z":"ㄔㄤˊㄔㄤˊ","m":"よく"},{"w":"出","z":"ㄔㄨ","m":"出る"},{"w":"穿","z":"ㄔㄨㄢ","m":"着る"},{"w":"床","z":"ㄔㄨㄤˊ","m":"ベッド"},{"w":"從","z":"ㄘㄨㄥˊ","m":"～から"},{"w":"錯","z":"ㄘㄨㄛˋ","m":"誤り"},{"w":"打開","z":"ㄉㄚˇㄎㄞ","m":"開ける"},{"w":"蛋","z":"ㄉㄢˋ","m":"卵"},{"w":"得","z":"ㄉㄟˇ","m":"～しなければならない"},{"w":"等","z":"ㄉㄥˇ","m":"待つ"},{"w":"低","z":"ㄉㄧ","m":"低い"},{"w":"店","z":"ㄉㄧㄢˋ","m":"店"},{"w":"電腦","z":"ㄉㄧㄢˋㄋㄠˇ","m":"パソコン"},{"w":"電視","z":"ㄉㄧㄢˋㄕˋ","m":"テレビ"},{"w":"電影","z":"ㄉㄧㄢˋㄧㄥˇ","m":"映画"},{"w":"地方","z":"ㄉㄧˋㄈㄤ","m":"場所"},{"w":"懂","z":"ㄉㄨㄥˇ","m":"分かる"},{"w":"讀","z":"ㄉㄨˊ","m":"読む"},{"w":"短","z":"ㄉㄨㄢˇ","m":"短い"},{"w":"多久","z":"ㄉㄨㄛㄐㄧㄡˇ","m":"どのくらいの時間"},{"w":"餓","z":"ㄜˋ","m":"お腹がすく"},{"w":"飯","z":"ㄈㄢˋ","m":"ご飯"},{"w":"方便","z":"ㄈㄤㄅㄧㄢˋ","m":"便利だ"},{"w":"房間","z":"ㄈㄤˊㄐㄧㄢ","m":"部屋"},{"w":"房子","z":"ㄈㄤˊ˙ㄗ","m":"家"},{"w":"非常","z":"ㄈㄟㄔㄤˊ","m":"とても"},{"w":"飛機","z":"ㄈㄟㄐㄧ","m":"飛行機"},{"w":"風","z":"ㄈㄥ","m":"風"},{"w":"分鐘","z":"ㄈㄣㄓㄨㄥ","m":"（時間の）分"},{"w":"附近","z":"ㄈㄨˋㄐㄧㄣˋ","m":"近く"},{"w":"感冒","z":"ㄍㄢˇㄇㄠˋ","m":"風邪"},{"w":"告訴","z":"ㄍㄠˋㄙㄨˋ","m":"教える"},{"w":"歌","z":"ㄍㄜ","m":"歌"},{"w":"跟","z":"ㄍㄣ","m":"～と"},{"w":"公車","z":"ㄍㄨㄥㄔㄜ","m":"バス"},{"w":"功課","z":"ㄍㄨㄥㄎㄜˋ","m":"宿題"},{"w":"公園","z":"ㄍㄨㄥㄩㄢˊ","m":"公園"},{"w":"夠","z":"ㄍㄡˋ","m":"足りる"},{"w":"貴","z":"ㄍㄨㄟˋ","m":"高い"},{"w":"過","z":"ㄍㄨㄛˋ","m":"過ぎる"},{"w":"國家","z":"ㄍㄨㄛˊㄐㄧㄚ","m":"国"},{"w":"還","z":"ㄏㄞˊ","m":"まだ"},{"w":"還是","z":"ㄏㄞˊㄕˋ","m":"それとも"},{"w":"黑","z":"ㄏㄟ","m":"黒い"},{"w":"紅","z":"ㄏㄨㄥˊ","m":"赤い"},{"w":"後年","z":"ㄏㄡˋㄋㄧㄢˊ","m":"再来年"},{"w":"後天","z":"ㄏㄡˋㄊㄧㄢ","m":"明後日"},{"w":"畫","z":"ㄏㄨㄚˋ","m":"絵を描く"},{"w":"花","z":"ㄏㄨㄚ","m":"花"},{"w":"會","z":"ㄏㄨㄟˋ","m":"できる"},{"w":"火車","z":"ㄏㄨㄛˇㄔㄜ","m":"列車"},{"w":"雞","z":"ㄐㄧ","m":"鶏"},{"w":"見","z":"ㄐㄧㄢˋ","m":"会う"},{"w":"件","z":"ㄐㄧㄢˋ","m":"量詞：衣服・事柄などを数える"},{"w":"教","z":"ㄐㄧㄠ","m":"教える"},{"w":"教室","z":"ㄐㄧㄠˋㄕˋ","m":"教室"},{"w":"家人","z":"ㄐㄧㄚㄖㄣˊ","m":"家族"},{"w":"計程車","z":"ㄐㄧˋㄔㄥˊㄔㄜ","m":"タクシー"},{"w":"介紹","z":"ㄐㄧㄝˋㄕㄠˋ","m":"紹介する"},{"w":"進","z":"ㄐㄧㄣˋ","m":"入る"},{"w":"舊","z":"ㄐㄧㄡˋ","m":"古い"},{"w":"酒","z":"ㄐㄧㄡˇ","m":"酒"},{"w":"覺得","z":"ㄐㄩㄝˊ˙ㄉㄜ","m":"～と思う"},{"w":"句子","z":"ㄐㄩˋ˙ㄗ","m":"文"},{"w":"開","z":"ㄎㄞ","m":"開ける"},{"w":"開車","z":"ㄎㄞㄔㄜ","m":"車を運転する"},{"w":"看病","z":"ㄎㄢˋㄅㄧㄥˋ","m":"診察を受ける"},{"w":"看到","z":"ㄎㄢˋㄉㄠˋ","m":"見て気づく"},{"w":"看見","z":"ㄎㄢˋㄐㄧㄢˋ","m":"目に見える"},{"w":"考試","z":"ㄎㄠˇㄕˋ","m":"試験"},{"w":"課","z":"ㄎㄜˋ","m":"授業"},{"w":"可是","z":"ㄎㄜˇㄕˋ","m":"しかし"},{"w":"空氣","z":"ㄎㄨㄥㄑㄧˋ","m":"空気"},{"w":"快","z":"ㄎㄨㄞˋ","m":"速い"},{"w":"快樂","z":"ㄎㄨㄞˋㄌㄜˋ","m":"楽しい"},{"w":"筷子","z":"ㄎㄨㄞˋ˙ㄗ","m":"箸"},{"w":"累","z":"ㄌㄟˋ","m":"疲れる"},{"w":"裡","z":"ㄌㄧˇ","m":"中"},{"w":"輛","z":"ㄌㄧㄤˋ","m":"量詞：車両を数える"},{"w":"禮拜天","z":"ㄌㄧˇㄅㄞˋㄊㄧㄢ","m":"日曜日"},{"w":"裡面","z":"ㄌㄧˇㄇㄧㄢˋ","m":"中"},{"w":"樓","z":"ㄌㄡˊ","m":"～階"},{"w":"慢","z":"ㄇㄢˋ","m":"遅い"},{"w":"忙","z":"ㄇㄤˊ","m":"忙しい"},{"w":"馬上","z":"ㄇㄚˇㄕㄤˋ","m":"すぐに"},{"w":"美","z":"ㄇㄟˇ","m":"美しい"},{"w":"每","z":"ㄇㄟˇ","m":"～ごとに"},{"w":"門","z":"ㄇㄣˊ","m":"ドア"},{"w":"門口","z":"ㄇㄣˊㄎㄡˇ","m":"入り口"},{"w":"麵","z":"ㄇㄧㄢˋ","m":"麺"},{"w":"麵包","z":"ㄇㄧㄢˋㄅㄠ","m":"パン"},{"w":"明年","z":"ㄇㄧㄥˊㄋㄧㄢˊ","m":"来年"},{"w":"男","z":"ㄋㄢˊ","m":"男"},{"w":"能","z":"ㄋㄥˊ","m":"できる"},{"w":"念","z":"ㄋㄧㄢˋ","m":"声に出して読む"},{"w":"牛","z":"ㄋㄧㄡˊ","m":"牛"},{"w":"牛奶","z":"ㄋㄧㄡˊㄋㄞˇ","m":"牛乳"},{"w":"女","z":"ㄋㄩˇ","m":"女性"},{"w":"怕","z":"ㄆㄚˋ","m":"怖がる"},{"w":"胖","z":"ㄆㄤˋ","m":"太っている"},{"w":"旁邊","z":"ㄆㄤˊㄅㄧㄢ","m":"そば"},{"w":"便宜","z":"ㄆㄧㄢˊㄧˊ","m":"安い"},{"w":"漂亮","z":"ㄆㄧㄠˋㄌㄧㄤˋ","m":"きれいだ"},{"w":"前面","z":"ㄑㄧㄢˊㄇㄧㄢˋ","m":"前"},{"w":"前年","z":"ㄑㄧㄢˊㄋㄧㄢˊ","m":"一昨年"},{"w":"前天","z":"ㄑㄧㄢˊㄊㄧㄢ","m":"一昨日"},{"w":"起床","z":"ㄑㄧˇㄔㄨㄤˊ","m":"起きる"},{"w":"起來","z":"ㄑㄧˇㄌㄞˊ","m":"起き上がる"},{"w":"球","z":"ㄑㄧㄡˊ","m":"ボール"},{"w":"然後","z":"ㄖㄢˊㄏㄡˋ","m":"それから"},{"w":"肉","z":"ㄖㄡˋ","m":"肉"},{"w":"山","z":"ㄕㄢ","m":"山"},{"w":"上課","z":"ㄕㄤˋㄎㄜˋ","m":"授業を受ける"},{"w":"生病","z":"ㄕㄥㄅㄧㄥˋ","m":"病気になる"},{"w":"生日","z":"ㄕㄥㄖˋ","m":"誕生日"},{"w":"身體","z":"ㄕㄣㄊㄧˇ","m":"体"},{"w":"事","z":"ㄕˋ","m":"事柄"},{"w":"瘦","z":"ㄕㄡˋ","m":"痩せている"},{"w":"手","z":"ㄕㄡˇ","m":"手"},{"w":"雙","z":"ㄕㄨㄤ","m":"対の"},{"w":"舒服","z":"ㄕㄨㄈㄨˊ","m":"心地よい"},{"w":"水果","z":"ㄕㄨㄟˇㄍㄨㄛˇ","m":"果物"},{"w":"說話","z":"ㄕㄨㄛㄏㄨㄚˋ","m":"話す"},{"w":"所以","z":"ㄙㄨㄛˇㄧˇ","m":"だから"},{"w":"它","z":"ㄊㄚ","m":"それ"},{"w":"湯","z":"ㄊㄤ","m":"スープ"},{"w":"甜","z":"ㄊㄧㄢˊ","m":"甘い"},{"w":"天氣","z":"ㄊㄧㄢㄑㄧˋ","m":"天気"},{"w":"跳","z":"ㄊㄧㄠˋ","m":"跳ぶ"},{"w":"跳舞","z":"ㄊㄧㄠˋㄨˇ","m":"踊る"},{"w":"聽見","z":"ㄊㄧㄥㄐㄧㄢˋ","m":"聞こえる"},{"w":"痛","z":"ㄊㄨㄥˋ","m":"痛い"},{"w":"頭","z":"ㄊㄡˊ","m":"頭"},{"w":"外國","z":"ㄨㄞˋㄍㄨㄛˊ","m":"外国"},{"w":"外頭","z":"ㄨㄞˋ˙ㄊㄡ","m":"外"},{"w":"玩","z":"ㄨㄢˊ","m":"遊ぶ"},{"w":"萬","z":"ㄨㄢˋ","m":"1万"},{"w":"晚","z":"ㄨㄢˇ","m":"遅い"},{"w":"碗","z":"ㄨㄢˇ","m":"茶碗"},{"w":"晚餐","z":"ㄨㄢˇㄘㄢ","m":"夕食"},{"w":"為什麼","z":"ㄨㄟˋㄕㄣˊ˙ㄇㄜ","m":"なぜ"},{"w":"午餐","z":"ㄨˇㄘㄢ","m":"昼食"},{"w":"下","z":"ㄒㄧㄚˋ","m":"下"},{"w":"下課","z":"ㄒㄧㄚˋㄎㄜˋ","m":"授業が終わる"},{"w":"先","z":"ㄒㄧㄢ","m":"先に"},{"w":"像","z":"ㄒㄧㄤˋ","m":"〜のようだ"},{"w":"小吃","z":"ㄒㄧㄠˇㄔ","m":"軽食"},{"w":"下雨","z":"ㄒㄧㄚˋㄩˇ","m":"雨が降る"},{"w":"鞋子","z":"ㄒㄧㄝˊ˙ㄗ","m":"靴"},{"w":"姓","z":"ㄒㄧㄥˋ","m":"姓"},{"w":"星期","z":"ㄒㄧㄥㄑㄧˊ","m":"週"},{"w":"休息","z":"ㄒㄧㄡㄒㄧˊ","m":"休む"},{"w":"眼睛","z":"ㄧㄢˇㄐㄧㄥ","m":"目"},{"w":"藥","z":"ㄧㄠˋ","m":"薬"},{"w":"衣服","z":"ㄧㄈㄨˊ","m":"服"},{"w":"以後","z":"ㄧˇㄏㄡˋ","m":"以後"},{"w":"應該","z":"ㄧㄥㄍㄞ","m":"〜すべきだ"},{"w":"因為","z":"ㄧㄣㄨㄟˋ","m":"なぜなら"},{"w":"以前","z":"ㄧˇㄑㄧㄢˊ","m":"以前"},{"w":"意思","z":"ㄧˋ˙ㄙ","m":"意味"},{"w":"一些","z":"ㄧㄒㄧㄝ(變)ㄧˋㄒㄧㄝ","m":"いくつかの"},{"w":"一樣","z":"ㄧㄧㄤˋ(變)ㄧˊㄧㄤˋ","m":"同じだ"},{"w":"椅子","z":"ㄧˇ ˙ㄗ","m":"椅子"},{"w":"右","z":"ㄧㄡˋ","m":"右"},{"w":"又","z":"ㄧㄡˋ","m":"また"},{"w":"右邊","z":"ㄧㄡˋㄅㄧㄢ","m":"右側"},{"w":"有點","z":"ㄧㄡˇㄉㄧㄢˇ","m":"少し〜だ"},{"w":"有時候","z":"ㄧㄡˇㄕˊㄏㄡˋ","m":"時々"},{"w":"魚","z":"ㄩˊ","m":"魚"},{"w":"雨","z":"ㄩˇ","m":"雨"},{"w":"運動","z":"ㄩㄣˋㄉㄨㄥˋ","m":"運動する"},{"w":"再","z":"ㄗㄞˋ","m":"再び"},{"w":"在","z":"ㄗㄞˋ","m":"〜にいる"},{"w":"早餐","z":"ㄗㄠˇㄘㄢ","m":"朝食"},{"w":"怎麼樣","z":"ㄗㄣˇ ˙ㄇㄜㄧㄤˋ","m":"どうですか"},{"w":"站","z":"ㄓㄢˋ","m":"立つ"},{"w":"張","z":"ㄓㄤ","m":"〜枚"},{"w":"真","z":"ㄓㄣ","m":"本当に"},{"w":"真的","z":"ㄓㄣ˙ㄉㄜ","m":"本当に"},{"w":"紙","z":"ㄓˇ","m":"紙"},{"w":"只","z":"ㄓˇ","m":"ただ〜だけ"},{"w":"枝","z":"ㄓ","m":"〜本"},{"w":"中","z":"ㄓㄨㄥ","m":"中"},{"w":"鐘頭","z":"ㄓㄨㄥㄊㄡˊ","m":"〜時間"},{"w":"週末","z":"ㄓㄡㄇㄛˋ","m":"週末"},{"w":"住","z":"ㄓㄨˋ","m":"住む"},{"w":"豬","z":"ㄓㄨ","m":"豚"},{"w":"桌子","z":"ㄓㄨㄛ˙ㄗ","m":"机"},{"w":"自己","z":"ㄗˋㄐㄧˇ","m":"自分"},{"w":"走路","z":"ㄗㄡˇㄌㄨˋ","m":"歩く"},{"w":"最","z":"ㄗㄨㄟˋ","m":"最も"},{"w":"左","z":"ㄗㄨㄛˇ","m":"左"}];
+  var $ = function(id){ return document.getElementById(id); };
+  var saved = {best:0, plays:0};
+  function applySaved(s){
+    if(s && typeof s.best === 'number'){ saved = {best:s.best||0, plays:s.plays||0}; }
+    $('zoBest').textContent = 'BEST ' + saved.best;
+  }
+  try{ var ls=JSON.parse(localStorage.getItem('zero_one_zhuyin_best')||'null'); if(ls) applySaved(ls); }catch(e){}
+  try{
+    if(window.hatchWidget && window.hatchWidget.getState){
+      var r = window.hatchWidget.getState({best:0, plays:0});
+      if(r && r.then){ r.then(applySaved).catch(function(){}); } else { applySaved(r); }
+    }
+  }catch(e){}
+  window.addEventListener('hatch-widget-state', function(ev){
+    if(ev && ev.detail && ev.detail.state) applySaved(ev.detail.state);
+  });
+
+  var score=0, combo=0, maxCombo=0, hp=5, correct=0, answered=0;
+  var current=null, mode='zhuyin', locked=false, lastWord='', missed=[];
+  var raf=null, deadline=0, duration=7000, nextTimer=null;
+
+  var goodLines=['正解。検索完了。','命中。いい読みだ。','コア安定。続けて。','記録した。その調子。'];
+  var badLines=['…記録した。次で取り返す。','コアに少し当たった。','大丈夫。覚える材料が増えた。'];
+
+  function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+  function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t; } return a; }
+  function say(main, sub){ $('zoSay').textContent=main; $('zoSaySub').textContent=sub||''; }
+  function face(cls){
+    var f=$('zoFace'); f.className='zo-face'+(cls?' '+cls:'');
+    if(cls) setTimeout(function(){ f.className='zo-face'; }, 650);
+  }
+  function hud(){
+    $('zoScore').textContent=score;
+    $('zoCombo').textContent=combo;
+    $('zoLevel').textContent='Lv.'+(Math.floor(correct/5)+1);
+    var bars=$('zoHp').children;
+    for(var i=0;i<bars.length;i++) bars[i].className = i<hp ? '' : 'off';
+  }
+  function stopTimer(){ if(raf) cancelAnimationFrame(raf); raf=null; }
+  function runTimer(){
+    stopTimer();
+    deadline = Date.now()+duration;
+    function tick(){
+      var left = deadline-Date.now();
+      $('zoTimer').style.width = Math.max(0, Math.min(100, left/duration*100))+'%';
+      if(left<=0){ answer(-1); return; }
+      raf=requestAnimationFrame(tick);
+    }
+    tick();
+  }
+  function keyOf(w){ return mode==='zhuyin' ? w.z : w.w; }
+  function next(){
+    locked=false;
+    $('zoFeedback').textContent='';
+    var w;
+    do{ w=pick(WORDS); }while(WORDS.length>1 && w.w===lastWord);
+    lastWord=w.w; current=w;
+    mode = 'zhuyin';
+    var opts=[w], seen={}; seen[keyOf(w)]=1;
+    var guard=0;
+    while(opts.length<4 && guard<300){
+      guard++;
+      var c=pick(WORDS), k=keyOf(c);
+      if(seen[k]) continue;
+      if(mode==='meaning' && c.m===w.m) continue;
+      seen[k]=1; opts.push(c);
+    }
+    shuffle(opts);
+    if(mode==='zhuyin'){
+      $('zoQ').textContent='この読み方（注音）は？';
+      $('zoWord').textContent=w.w;
+      $('zoWord').className='zo-word';
+      $('zoHint').textContent=w.m;
+    }else{
+      $('zoQ').textContent='日本語に合う単語は？';
+      $('zoWord').textContent=w.m;
+      $('zoWord').className='zo-word meaning';
+      $('zoHint').textContent='繁体字＋注音で選んでね';
+    }
+    var box=$('zoChoices'); box.innerHTML='';
+    opts.forEach(function(o, idx){
+      var b=document.createElement('button');
+      b.type='button'; b.className='zo-choice';
+      if(mode==='zhuyin'){ b.textContent=o.z; }
+      else{ b.innerHTML=''; b.appendChild(document.createTextNode(o.w)); var s=document.createElement('small'); s.textContent=o.z; b.appendChild(s); }
+      b.addEventListener('click', function(){ answer(idx, opts); });
+      box.appendChild(b);
+    });
+    current._opts=opts;
+    duration=Math.max(8000, 15000-correct*250);
+    hud(); runTimer();
+  }
+  function answer(idx, opts){
+    if(locked || !current) return;
+    locked=true; stopTimer();
+    opts = opts || current._opts;
+    answered++;
+    var rightIdx = opts.indexOf(current);
+    var buttons=$('zoChoices').children;
+    for(var i=0;i<buttons.length;i++){
+      buttons[i].disabled=true;
+      if(i===rightIdx) buttons[i].classList.add('good');
+      if(i===idx && idx!==rightIdx) buttons[i].classList.add('bad');
+    }
+    var ok = idx===rightIdx;
+    if(ok){
+      correct++; combo++; maxCombo=Math.max(maxCombo,combo);
+      var left=Math.max(0, deadline-Date.now());
+      var gain=100+(combo-1)*20+Math.round(left/duration*50);
+      score+=gain;
+      face('happy'); say(pick(goodLines), current.w+' '+current.z+' ＝ '+current.m);
+      $('zoFeedback').textContent='正解 +'+gain+'　'+current.w+'（'+current.z+'）＝ '+current.m;
+    }else{
+      combo=0; hp--;
+      if(missed.indexOf(current)<0) missed.push(current);
+      face('hurt'); say(pick(badLines), idx<0?'時間切れ。':'正解を記録した。');
+      $('zoFeedback').textContent=(idx<0?'時間切れ。':'残念。')+'正解は '+current.w+'（'+current.z+'）＝ '+current.m;
+    }
+    hud();
+    nextTimer=setTimeout(function(){
+      if(hp<=0) gameOver(); else next();
+    }, ok?1200:2300);
+  }
+  function gameOver(){
+    stopTimer();
+    $('zoPlay').classList.add('zo-hidden');
+    $('zoOver').classList.remove('zo-hidden');
+    $('zoFinal').textContent=score;
+    var isBest = score>saved.best;
+    $('zoFinalSub').textContent='正解 '+correct+' / '+answered+'　最大コンボ '+maxCombo+(isBest?'　自己ベスト更新！':'');
+    say(isBest?'自己ベスト。ゼロワン、少し誇らしい。':'防衛終了。記録は残した。', '間違えた語は下に置いておくね。');
+    face(isBest?'happy':'');
+    var rev=$('zoReview');
+    if(missed.length){
+      rev.style.display='block';
+      rev.innerHTML='';
+      var h=document.createElement('b'); h.textContent='復習メモ'; rev.appendChild(h);
+      missed.slice(-6).forEach(function(w){
+        var d=document.createElement('div');
+        d.textContent=w.w+'　'+w.z+'　＝ '+w.m;
+        rev.appendChild(d);
+      });
+    }else{
+      rev.style.display='block';
+      rev.textContent='ノーミス。復習メモなし。すごい。';
+    }
+    saved={best:Math.max(saved.best,score), plays:(saved.plays||0)+1};
+    applySaved(saved);
+    try{ localStorage.setItem('zero_one_zhuyin_best', JSON.stringify(saved)); }catch(e){}
+    try{ if(window.hatchWidget && window.hatchWidget.setState) window.hatchWidget.setState(saved); }catch(e){}
+  }
+  function start(){
+    if(nextTimer) clearTimeout(nextTimer);
+    score=0; combo=0; maxCombo=0; hp=5; correct=0; answered=0; missed=[]; lastWord='';
+    $('zoStart').classList.add('zo-hidden');
+    $('zoOver').classList.add('zo-hidden');
+    $('zoPlay').classList.remove('zo-hidden');
+    say('防衛開始。注音を狙って。','ゆっくりで大丈夫。HPは5つあるよ。');
+    hud(); next();
+  }
+  $('zoStartBtn').addEventListener('click', start);
+  $('zoRetryBtn').addEventListener('click', start);
+})();
+</script>
+
+<script>
+if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('service-worker.js').catch(function(){});});}
+</script>
+</body>
+</html>
