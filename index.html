@@ -13,11 +13,35 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-title" content="注音防衛" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-<style>body{margin:0;background:#f3efe6;padding:14px}@media(prefers-color-scheme:dark){body{background:#07090c}}  .zo-modes{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin-top:12px}
+<style>body{margin:0;background:#f3efe6;padding:0}@media(prefers-color-scheme:dark){body{background:#07090c}}  .zo-modes{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin-top:12px}
   .zo-modes button{appearance:none;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);border-radius:12px;padding:11px 4px;font-size:13.5px;font-weight:750;cursor:pointer}
   .zo-modes button.on{border-color:var(--red);box-shadow:inset 0 0 0 1.5px var(--red)}
   .zo-listen{appearance:none;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);border-radius:50%;width:84px;height:84px;font-size:38px;cursor:pointer}
   .zo-listen:active{transform:scale(.96)}
+
+  /* phone full-height layout */
+  .zo{min-height:100vh;min-height:100dvh;border-radius:0;border-left:0;border-right:0;
+      padding:calc(14px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));
+      display:flex;flex-direction:column}
+  #zoStart,#zoPlay,#zoOver{flex:1;display:flex;flex-direction:column}
+  #zoStart .zo-main{margin-top:auto}
+  #zoOver .zo-main{margin-top:auto}
+  .zo-robot{padding:14px}
+  .zo-face{width:66px;height:66px;flex-basis:66px}
+  .zo-prompt{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:150px}
+  .zo-word{font-size:64px}
+  .zo-choices{gap:11px}
+  .zo-choice{min-height:82px;font-size:24px;border-radius:16px}
+  .zo-feedback{min-height:30px;font-size:15px;padding-top:12px}
+  .zo-chart-grid span{padding:8px 2px;font-size:20px}
+  @media (min-width:600px){
+    body{padding:18px}
+    .zo{min-height:calc(100dvh - 36px);border-radius:18px;border-left:1px solid var(--line);border-right:1px solid var(--line)}
+  }
+  @media (max-height:640px){
+    .zo-word{font-size:48px}.zo-choice{min-height:64px;font-size:20px}
+    .zo-face{width:52px;height:52px;flex-basis:52px}.zo-prompt{min-height:104px}
+  }
 </style>
 </head>
 <body>
@@ -83,6 +107,30 @@
   .zo-modes button.on{border-color:var(--red);box-shadow:inset 0 0 0 1.5px var(--red)}
   .zo-listen{appearance:none;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);border-radius:50%;width:84px;height:84px;font-size:38px;cursor:pointer}
   .zo-listen:active{transform:scale(.96)}
+
+  /* phone full-height layout */
+  .zo{min-height:100vh;min-height:100dvh;border-radius:0;border-left:0;border-right:0;
+      padding:calc(14px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));
+      display:flex;flex-direction:column}
+  #zoStart,#zoPlay,#zoOver{flex:1;display:flex;flex-direction:column}
+  #zoStart .zo-main{margin-top:auto}
+  #zoOver .zo-main{margin-top:auto}
+  .zo-robot{padding:14px}
+  .zo-face{width:66px;height:66px;flex-basis:66px}
+  .zo-prompt{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:150px}
+  .zo-word{font-size:64px}
+  .zo-choices{gap:11px}
+  .zo-choice{min-height:82px;font-size:24px;border-radius:16px}
+  .zo-feedback{min-height:30px;font-size:15px;padding-top:12px}
+  .zo-chart-grid span{padding:8px 2px;font-size:20px}
+  @media (min-width:600px){
+    body{padding:18px}
+    .zo{min-height:calc(100dvh - 36px);border-radius:18px;border-left:1px solid var(--line);border-right:1px solid var(--line)}
+  }
+  @media (max-height:640px){
+    .zo-word{font-size:48px}.zo-choice{min-height:64px;font-size:20px}
+    .zo-face{width:52px;height:52px;flex-basis:52px}.zo-prompt{min-height:104px}
+  }
 </style>
 <div class="zo" id="zo">
   <div class="zo-top"><span>m-001 // ZERO ONE</span><span id="zoBest">BEST 0</span></div>
